@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Love Floating 💞</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+      font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+      position: relative;
+    }
+
+    /* 📸 Foto acak */
+    .photo {
+      position: absolute;
+      width: 200px;
+      height: 150px;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.7;
+      border-radius: 10px;
+      cursor: grab;
+      transform: rotate(calc(var(--r) * 1deg)) scale(1);
+      transition: transform 2s ease-in-out, opacity 2s ease-in-out;
+      animation: floatPhoto 40s linear infinite;
+      filter: brightness(1.1);
+      z-index: 0;
+    }
+
+    .photo:active {
+      cursor: grabbing;
+      opacity: 0.9;
+      transform: scale(1.1);
+      z-index: 5;
+    }
+
+    /* ✨ Animasi mengambang */
+    @keyframes floatPhoto {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(100px, -80px) rotate(10deg); }
+      50% { transform: translate(-150px, -100px) rotate(-8deg); }
+      75% { transform: translate(80px, 120px) rotate(6deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    /* ✨ Bintang */
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.8;
+      animation: twinkle 2s infinite ease-in-out;
+      z-index: 1;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.5); }
+    }
+
+    /* 💞 Kata cinta */
+    .love_word {
+      position: absolute;
+      color: #ff8fe0;
+      font-size: 1.5rem;
+      text-shadow: 0 0 10px #fff, 0 0 20px #ffb9f7;
+      white-space: nowrap;
+      user-select: none;
+      animation: floatText 20s linear infinite;
+      z-index: 2;
+    }
+
+    @keyframes floatText {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 0.7; }
+      25% { transform: translate(150px, -100px) rotate(10deg); opacity: 1; }
+      50% { transform: translate(-200px, -150px) rotate(-10deg); opacity: 0.8; }
+      75% { transform: translate(100px, 150px) rotate(8deg); opacity: 1; }
+      100% { transform: translate(0, 0) rotate(0deg); opacity: 0.7; }
+    }
+  </style>
+</head>
+<body>
+
+  <script>
+    /* 🌠 Tambahkan semua foto */
+    const photoUrls = [];
+    for (let i = 1; i <= 23; i++) {
+      photoUrls.push(`url('foto${i}.jpeg')`);
+    }
+
+    // 🔁 Duplikasi foto
+    const duplicates = 2; // ubah ini kalau mau lebih banyak (misal 10 → 230 foto total)
+    for (let d = 0; d < duplicates; d++) {
+      for (let i = 0; i < photoUrls.length; i++) {
+        const img = document.createElement("div");
+        img.classList.add("photo");
+        img.style.backgroundImage = photoUrls[i];
+        img.style.left = Math.random() * 100 + "vw";
+        img.style.top = Math.random() * 80 + "vh";
+        img.style.setProperty("--r", Math.random() * 40 - 20);
+        img.style.animationDuration = (30 + Math.random() * 20) + "s";
+        img.style.animationDelay = (Math.random() * 10) + "s";
+
+        // ✋ bisa digerakkan manual
+        let isDragging = false, offsetX, offsetY;
+
+        img.addEventListener("mousedown", startDrag);
+        img.addEventListener("touchstart", startDrag);
+
+        function startDrag(e) {
+          isDragging = true;
+          img.style.transition = "none";
+          const rect = img.getBoundingClientRect();
+          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+          offsetX = clientX - rect.left;
+          offsetY = clientY - rect.top;
+
+          document.addEventListener("mousemove", drag);
+          document.addEventListener("touchmove", drag);
+          document.addEventListener("mouseup", stopDrag);
+          document.addEventListener("touchend", stopDrag);
+        }
+
+        function drag(e) {
+          if (!isDragging) return;
+          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+          img.style.left = (clientX - offsetX) + "px";
+          img.style.top = (clientY - offsetY) + "px";
+        }
+
+        function stopDrag() {
+          isDragging = false;
+          img.style.transition = "";
+          document.removeEventListener("mousemove", drag);
+          document.removeEventListener("touchmove", drag);
+          document.removeEventListener("mouseup", stopDrag);
+          document.removeEventListener("touchend", stopDrag);
+        }
+
+        document.body.appendChild(img);
+      }
+    }
+
+    /* 🌟 Bintang */
+    for (let i = 0; i < 120; i++) {
+      const star = document.createElement('div');
+      star.classList.add('star');
+      star.style.top = Math.random() * 100 + "vh";
+      star.style.left = Math.random() * 100 + "vw";
+      star.style.animationDuration = 1 + Math.random() * 2 + "s";
+      document.body.appendChild(star);
+    }
+
+    /* 💞 Kata cinta */
+    const N = 80;
+    const message = "I love you";
+    for (let i = 0; i < N; i++) {
+      const word = document.createElement('div');
+      word.className = 'love_word';
+      word.textContent = message;
+      word.style.left = Math.random() * 100 + "vw";
+      word.style.top = Math.random() * 100 + "vh";
+      word.style.animationDuration = (15 + Math.random() * 10) + "s";
+      word.style.animationDelay = (Math.random() * 5) + "s";
+      document.body.appendChild(word);
+    }
+  </script>
+</body>
+</html>
